@@ -7,5 +7,8 @@ class Config(BaseSettings):
     redis_port: StrictInt = 6379
     redis_db: StrictInt = 0
 
+    falkordb_host: StrictStr = "rage-falkordb"
+    falkordb_port: StrictInt = 6379
+
 
 config = Config()
