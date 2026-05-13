@@ -1,0 +1,54 @@
+services:
+    rage-core:
+        image: rage-core
+        container_name: rage-core
+        build:
+            context: .
+            dockerfile: ./docker/core/Dockerfile
+        volumes:
+            - $PWD/resources:/resources
+            - $PWD/notebooks:/notebooks
+        env_file:
+            - .env
+        networks:
+            - rage
+
+    rage-redis:
+        image: redis:8.6.3
+        container_name: rage-redis
+        volumes:
+            - $PWD/resources/cache/redis:/data
+        deploy:
+            resources:
+                limits:
+                    memory: 192M
+        restart: unless-stopped
+        networks:
+            - rage
+
+    rage-falkordb:
+        image: falkordb/falkordb:latest
+        container_name: rage-falkordb
+        ports:
+            - 3000:3000
+        volumes:
+            - $PWD/resources/cache/falkordb:/data
+        environment:
+            - REDIS_ARGS=--appendonly yes
+        deploy:
+            resources:
+                limits:
+                    memory: 512M
+        restart: unless-stopped
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+        networks:
+            - rage
+
+networks:
+    rage:
+        name: rage
+        driver: bridge
